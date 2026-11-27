@@ -1,135 +1,262 @@
 # Портфолио Романа для Trading Sandbox
 
-В подборке собраны снимки интерфейсов, фрагменты исходных расчётов и автономные примеры на Python. Для снимков в зависимости от проекта использовались исторические или локальные демонстрационные данные. Примеры из `demos/` работают на синтетических данных и выводят JSON.
+В подборке есть снимки исходных интерфейсов на публичных данных Bybit, MOEX и Polymarket. Под каждым снимком указан инструмент, период или время среза и источник данных. Автономные примеры из `demos/` используют синтетические данные.
 
 ## Проекты
 
-| Тема | Проекты |
-| --- | --- |
-| Статистический арбитраж и исполнение | [bybit_stat_arb](#bybit_stat_arb), [pair_trade_crypto](#pair_trade_crypto), [pair_trade_crypto_next_gen](#pair_trade_crypto_next_gen), [trade_terminal](#trade_terminal) |
-| Поиск аналогов и прогнозирование | [dtw](#dtw), [predict_prices_model_v1](#predict_prices_model_v1) |
-| Рыночная структура и возврат к среднему | [SMC_Signal_Scanner](#smc_signal_scanner), [KAMA_COMPOSITES](#kama_composites), [myrrey-math-trader](#myrrey-math-trader), [avwap_bybit](#avwap_bybit) |
-| Анализ издержек и двухсторонних сделок | [polymarket-spread-calc](#polymarket-spread-calc), [funding_moex](#funding_moex) |
-
-### bybit_stat_arb
-
-**Цель** — отбирать пары бессрочных фьючерсов Bybit и оценивать условия возврата спреда к среднему.
-
-**Результат** — сканер с моделями коинтеграции и distance. Он оценивает коэффициент хеджирования и z-score, а в сценарии сделки отдельно показывает вклад схождения спреда, фандинга и комиссий.
-
-![Интерфейс или результат bybit_stat_arb](screenshots/bybit_stat_arb.jpg)
-
-[Скриншот](screenshots/bybit_stat_arb.jpg) · [Фрагмент кода](source-excerpts/bybit_stat_arb.md) · [Пример Python](demos/bybit_stat_arb.py)
+[pair_trade_crypto](#pair_trade_crypto) · [bybit_stat_arb](#bybit_stat_arb) · [pair_trade_crypto_next_gen](#pair_trade_crypto_next_gen) · [trade_terminal](#trade_terminal) · [dtw](#dtw) · [predict_prices_model_v1](#predict_prices_model_v1) · [KAMA_COMPOSITES](#kama_composites) · [myrrey-math-trader](#myrrey-math-trader) · [SMC_Signal_Scanner](#smc_signal_scanner) · [avwap_bybit](#avwap_bybit) · [polymarket-spread-calc](#polymarket-spread-calc) · [funding_moex](#funding_moex)
 
 ### pair_trade_crypto
 
-**Цель** — проверить, как определение центра спреда меняет сигнал возврата к среднему.
+**Цель**
 
-**Результат** — монитор пар Bybit и лаборатория исторического воспроизведения, где на одном спреде можно сравнить якорный AVWAP, скользящий AVWAP и KAMA.
+Проверить, как выбор центра спреда меняет сценарии возврата к среднему.
 
-![Интерфейс или результат pair_trade_crypto](screenshots/pair_trade_crypto.png)
+**Задачи**
 
-[Скриншот](screenshots/pair_trade_crypto.png) · [Фрагмент кода](source-excerpts/pair_trade_crypto.md) · [Пример Python](demos/pair_trade_crypto.py)
+- Синхронизировать свечи двух ног и оценить коэффициент хеджирования.
+- Сравнить якорный AVWAP, скользящий AVWAP и KAMA на исторической точке.
+
+**Результат**
+
+Монитор пар Bybit и лаборатория, где можно воспроизвести ход спреда после выбранной точки и сравнить модели центра.
+
+![Экран проекта pair_trade_crypto](screenshots/pair_trade_crypto.jpg)
+
+Bybit USDT Perpetual. Часовые свечи ETHUSDT и SOLUSDT. График начинается 13 ноября. Оценка параметров 15–22 ноября и просмотр 22–25 ноября 2026 UTC. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/pair_trade_crypto.jpg) · [Фрагмент исходного кода](source-excerpts/pair_trade_crypto.md) · [Пример Python](demos/pair_trade_crypto.py)
+
+### bybit_stat_arb
+
+**Цель**
+
+Отбирать пары бессрочных фьючерсов для исследования возврата спреда.
+
+**Задачи**
+
+- Сравнивать кандидатов по коинтеграции и методу расстояния на логарифмах цен.
+- Оценивать коэффициент хеджирования и z-score, отдельно считать фандинг и комиссии.
+
+**Результат**
+
+Сканер ранжирует пары и показывает статистику спреда и составляющие расчётного сценария сделки.
+
+![Экран проекта bybit_stat_arb](screenshots/bybit_stat_arb.jpg)
+
+Часовые свечи 24 бессрочных USDT-фьючерсов. Снимок тикеров с bid/ask и оценкой текущего фандинга 27 ноября в 19:48:41 МСК. При сканировании использована опубликованная история фандинга. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline) · [Bybit Tickers](https://bybit-exchange.github.io/docs/v5/market/tickers) · [Bybit Funding History](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate)
+
+[Скриншот](screenshots/bybit_stat_arb.jpg) · [Фрагмент исходного кода](source-excerpts/bybit_stat_arb.md) · [Пример Python](demos/bybit_stat_arb.py)
 
 ### pair_trade_crypto_next_gen
 
-**Цель** — в одном рабочем пространстве анализировать пару, выставлять уровни риска и проверять исполнение двух ног.
+**Цель**
 
-**Результат** — прототип терминала с графиком A/B, нормированными к якорю ногами, сканером пар, уровнями на графике спреда и бумажным исполнением.
+Анализировать пару A/B и планировать исполнение обеих ног в одном интерфейсе.
 
-![Интерфейс или результат pair_trade_crypto_next_gen](screenshots/pair_trade_crypto_next_gen.jpg)
+**Задачи**
 
-[Скриншот](screenshots/pair_trade_crypto_next_gen.jpg) · [Фрагмент кода](source-excerpts/pair_trade_crypto_next_gen.md) · [Пример Python](demos/pair_trade_crypto_next_gen.py)
+- Синхронизировать ноги и нормировать их в выбранной точке.
+- Показывать отношение цен и уровни риска на одном графике.
+
+**Результат**
+
+Парный терминал с графиком спреда, сканером, заявкой на две ноги и бумажным режимом.
+
+![Экран проекта pair_trade_crypto_next_gen](screenshots/pair_trade_crypto_next_gen.jpg)
+
+Bybit USDT Perpetual. Часовые свечи HYPEUSDT и ADAUSDT с 13 по 26 ноября 2026 UTC. Якорь 20 ноября в 00:00 UTC. Баланс 10 000 USDT задан для бумажного счёта. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/pair_trade_crypto_next_gen.jpg) · [Фрагмент исходного кода](source-excerpts/pair_trade_crypto_next_gen.md) · [Пример Python](demos/pair_trade_crypto_next_gen.py)
 
 ### trade_terminal
 
-**Цель** — пройти путь от гипотезы до прогона стратегии на истории в одном локальном интерфейсе.
+**Цель**
 
-**Результат** — график бессрочных фьючерсов Bybit, конструктор правил, бэктестер, перебор параметров и бумажное исполнение.
+Проверять правила для бессрочных фьючерсов Bybit на истории и в бумажном режиме.
 
-![Интерфейс или результат trade_terminal](screenshots/trade_terminal.jpg)
+**Задачи**
 
-[Скриншот](screenshots/trade_terminal.jpg) · [Фрагмент кода](source-excerpts/trade_terminal.md) · [Пример Python](demos/trade_terminal.py)
+- Строить графики и индикаторы, задавать правила входа и выхода.
+- Прогонять стратегию и перебирать параметры, моделировать исполнение заявок.
+
+**Результат**
+
+Локальный терминал с конструктором стратегий, бэктестером, оптимизацией и бумажным счётом.
+
+![Экран проекта trade_terminal](screenshots/trade_terminal.jpg)
+
+Bybit BTCUSDT USDT Perpetual, 500 свечей по 15 минут с 21 ноября 19:00 по 26 ноября 23:45 UTC. Стартовый баланс задан в бумажном режиме. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/trade_terminal.jpg) · [Фрагмент исходного кода](source-excerpts/trade_terminal.md) · [Пример Python](demos/trade_terminal.py)
 
 ### dtw
 
-**Цель** — найти в истории фрагменты, похожие на выбранный участок цены по форме и допускающие сдвиги по времени.
+**Цель**
 
-**Результат** — интерфейс выбора участка и поиск непересекающихся аналогов по Dynamic Time Warping. Из движения после найденных аналогов строятся средняя траектория и диапазон квантилей.
+Находить похожие по форме ценовые участки и изучать, что следовало за ними.
 
-![Интерфейс или результат dtw](screenshots/dtw.jpg)
+**Задачи**
 
-[Скриншот](screenshots/dtw.jpg) · [Фрагмент кода](source-excerpts/dtw.md) · [Пример Python](demos/dtw.py)
+- Нормировать окна и сравнивать их с помощью DTW или DDTW.
+- Отбирать неперекрывающиеся совпадения и агрегировать их продолжения.
+
+**Результат**
+
+Интерфейс выделяет образец на графике, показывает аналоги, среднюю траекторию и квантильный диапазон исторических продолжений.
+
+![Экран проекта dtw](screenshots/dtw.jpg)
+
+Bybit BTCUSDT USDT Perpetual, свечи 15 минут. Доступная история с 22 февраля по 22 мая 2026 UTC. Паттерн 22 мая, 11:00–16:45 UTC. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/dtw.jpg) · [Фрагмент исходного кода](source-excerpts/dtw.md) · [Пример Python](demos/dtw.py)
 
 ### predict_prices_model_v1
 
-**Цель** — исследовать прогноз траекторий криптофьючерсов на пятиминутных свечах.
+**Цель**
 
-**Результат** — пайплайн сравнения Chronos-2 и градиентного бустинга, интерфейс Streamlit для просмотра прогнозов и хронологическая проверка на отложенных данных. На скриншоте GBT не превзошла сезонный базовый прогноз в одном контрольном прогоне по BTCUSDT.
+Проверить, дают ли модели временных рядов и бустинг преимущество над базовыми прогнозами.
 
-![Интерфейс или результат predict_prices_model_v1](screenshots/predict_prices_model_v1.jpg)
+**Задачи**
 
-[Скриншот](screenshots/predict_prices_model_v1.jpg) · [Фрагмент кода](source-excerpts/predict_prices_model_v1.md) · [Пример Python](demos/predict_prices_model_v1.py)
+- Собрать 5-минутные свечи, фандинг и признаки, подготовить разбиения по времени.
+- Запускать Chronos-2 и градиентный бустинг, сравнивать метрики с базовыми моделями.
 
-### SMC_Signal_Scanner
+**Результат**
 
-**Цель** — формализовать разметку структуры рынка и поиск сетапов на нескольких таймфреймах.
+Исследовательский пайплайн и Streamlit для просмотра прогнозов и walk-forward проверок.
 
-**Результат** — сканер Bybit связывает контекст H4 с сигналами на 1, 5 и 15 минутах, отмечает сломы структуры и ценовые зоны, ранжирует кандидатов по совпадению признаков.
+![Экран проекта predict_prices_model_v1](screenshots/predict_prices_model_v1.jpg)
 
-![Интерфейс или результат SMC_Signal_Scanner](screenshots/SMC_Signal_Scanner.jpg)
+Bybit BTCUSDT USDT Perpetual, свечи по 5 минут и опубликованные ставки фандинга. История с 28 сентября по 26 ноября 2026 UTC. В отдельном 12-часовом тесте на 20 окнах GBT показала 50% точности направления, сезонный ориентир — 45%. Прогон не прошёл критерий, который требует превзойти и базовую модель, и уровень случайного угадывания. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline) · [Bybit Funding History](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate)
 
-[Скриншот](screenshots/SMC_Signal_Scanner.jpg) · [Фрагмент кода](source-excerpts/SMC_Signal_Scanner.md) · [Пример Python](demos/smc_signal_scanner.py)
+[Скриншот](screenshots/predict_prices_model_v1.jpg) · [Фрагмент исходного кода](source-excerpts/predict_prices_model_v1.md) · [Пример Python](demos/predict_prices_model_v1.py)
 
 ### KAMA_COMPOSITES
 
-**Цель** — исследовать, как адаптивные средние Кауфмана могут выделять тренд, локальные движения и смену режима.
+**Цель**
 
-**Результат** — дашборд с шестью вариантами KAMA для разных задач и составными индикаторами на основе уровней Мюррея.
+Изучить адаптивное сглаживание и описывать режим рынка составными признаками.
 
-![Интерфейс или результат KAMA_COMPOSITES](screenshots/KAMA_COMPOSITES.jpg)
+**Задачи**
 
-[Скриншот](screenshots/KAMA_COMPOSITES.jpg) · [Фрагмент кода](source-excerpts/KAMA_COMPOSITES.md) · [Пример Python](demos/kama_composites.py)
+- Рассчитывать коэффициент эффективности и варианты адаптивной средней для разных задач.
+- Строить составные индикаторы на уровнях Мюррея.
+
+**Результат**
+
+Модуль с шестью конфигурациями KAMA и Dash-интерфейс со свечами и индикаторами давления, тренда и импульса.
+
+![Экран проекта KAMA_COMPOSITES](screenshots/KAMA_COMPOSITES.jpg)
+
+Bybit BTCUSDT USDT Perpetual, свечи 15 минут. Последние 200 свечей с 20 мая 22:00 по 22 мая 23:45 UTC. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/KAMA_COMPOSITES.jpg) · [Фрагмент исходного кода](source-excerpts/KAMA_COMPOSITES.md) · [Пример Python](demos/kama_composites.py)
 
 ### myrrey-math-trader
 
-**Цель** — проверить идеи возврата цены внутрь диапазона после выхода за край сетки Мюррея.
+**Цель**
 
-**Результат** — лаборатория классических и адаптивных сеток, с бэктестами и последовательной проверкой правил на более поздних временных отрезках.
+Формализовать отбой от уровней и возврат к центру ценового диапазона.
 
-![Интерфейс или результат myrrey-math-trader](screenshots/myrrey-math-trader.png)
+**Задачи**
 
-[Скриншот](screenshots/myrrey-math-trader.png) · [Фрагмент кода](source-excerpts/myrrey-math-trader.md) · [Пример Python](demos/myrrey_math_trader.py)
+- Построить классическую сетку из восьми интервалов и адаптивные варианты.
+- Сравнить правила отбоя и симуляции на исторических отрезках с учётом комиссий.
+
+**Результат**
+
+Исследовательский Dash-интерфейс с сетками на графике, таблицами отбоев и результатами симуляций.
+
+![Экран проекта myrrey-math-trader](screenshots/myrrey-math-trader.jpg)
+
+Bybit BTCUSDT USDT Perpetual, часовые свечи. На графике 18–22 мая 2026 UTC. Исследовательское окно начинается 23 мая 2025. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/myrrey-math-trader.jpg) · [Фрагмент исходного кода](source-excerpts/myrrey-math-trader.md) · [Пример Python](demos/myrrey_math_trader.py)
+
+### SMC_Signal_Scanner
+
+**Цель**
+
+Формализовать ручной поиск сетапов Smart Money Concepts на нескольких таймфреймах.
+
+**Задачи**
+
+- Учитывать контекст H4, находить сломы структуры, блоки и ценовые разрывы.
+- Объединять уровни в зоны и ранжировать сценарии по качеству и соотношению риска и цели.
+
+**Результат**
+
+Dash-сканер Bybit с настройками 1/5/15 минут и отдельным анализатором размеченного графика.
+
+![Экран проекта SMC_Signal_Scanner](screenshots/SMC_Signal_Scanner.jpg)
+
+Bybit BTCUSDT USDT Perpetual, 500 свечей по 15 минут с 17 мая 19:00 по 22 мая 23:45 UTC. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/SMC_Signal_Scanner.jpg) · [Фрагмент исходного кода](source-excerpts/SMC_Signal_Scanner.md) · [Пример Python](demos/smc_signal_scanner.py)
 
 ### avwap_bybit
 
-**Цель** — отслеживать средневзвешенную по объёму цену от нескольких выбранных событий или экстремумов.
+**Цель**
 
-**Результат** — интерактивный график бессрочных фьючерсов Bybit, где клик по свече ставит якорь AVWAP, а вокруг линии можно вывести полосы взвешенного стандартного отклонения.
+Измерять отклонение цены от средневзвешенной цены, рассчитанной от выбранного события.
 
-![Интерфейс или результат avwap_bybit](screenshots/avwap_bybit.jpg)
+**Задачи**
 
-[Скриншот](screenshots/avwap_bybit.jpg) · [Фрагмент кода](source-excerpts/avwap_bybit.md) · [Пример Python](demos/avwap_bybit.py)
+- Закреплять несколько якорей на свечах бессрочного фьючерса.
+- Рассчитывать AVWAP и полосы взвешенного стандартного отклонения.
+
+**Результат**
+
+Интерактивный график Bybit с отдельными линиями и полосами для каждого якоря.
+
+![Экран проекта avwap_bybit](screenshots/avwap_bybit.jpg)
+
+Bybit BTCUSDT USDT Perpetual, 500 часовых свечей, 6 ноября 20:00 — 27 ноября 16:00 UTC по времени закрытия последней свечи. Якоря 19 ноября 13:00 и 25 ноября 14:00 UTC. [Bybit Kline](https://bybit-exchange.github.io/docs/v5/market/kline)
+
+[Скриншот](screenshots/avwap_bybit.jpg) · [Фрагмент исходного кода](source-excerpts/avwap_bybit.md) · [Пример Python](demos/avwap_bybit.py)
 
 ### polymarket-spread-calc
 
-**Цель** — оценивать стоимость и выплаты двух дополняющих друг друга позиций UP и DOWN для 15-минутных рынков BTC.
+**Цель**
 
-**Результат** — веб-калькулятор подбирает равный объём обеих ног, определяет цену безубыточности второй покупки и показывает выплаты по исходам с учётом заданной комиссии.
+Оценивать совместную покупку Up и Down в 15-минутном рынке на BTC.
 
-![Интерфейс или результат polymarket-spread-calc](screenshots/polymarket-spread-calc.jpg)
+**Задачи**
 
-[Скриншот](screenshots/polymarket-spread-calc.jpg) · [Фрагмент кода](source-excerpts/polymarket-spread-calc.md) · [Пример Python](demos/polymarket_spread_calc.py)
+- Балансировать количество контрактов и рассчитывать порог цены второй ноги.
+- Сравнивать расходы и выплаты для разных цен с учётом выбранной комиссии.
+
+**Результат**
+
+Веб-калькулятор показывает порог безубыточности и таблицу сценариев по двум исходам.
+
+![Экран проекта polymarket-spread-calc](screenshots/polymarket-spread-calc.jpg)
+
+Рынок BTC Up or Down на 27 ноября 19:45–20:00 МСК. Два лучших ask получены одним запросом стаканов около 19:46:51 МСК. Размер заявки и выбор комиссии служат параметрами расчёта. [Рынок Polymarket](https://polymarket.com/event/btc-updown-15m-1795797900) · [Стаканы Polymarket](https://docs.polymarket.com/market-data/prices-order-books)
+
+[Скриншот](screenshots/polymarket-spread-calc.jpg) · [Фрагмент исходного кода](source-excerpts/polymarket-spread-calc.md) · [Пример Python](demos/polymarket_spread_calc.py)
 
 ### funding_moex
 
-**Цель** — сравнивать связки спота, вечных и квартальных фьючерсов на Московской бирже.
+**Цель**
 
-**Результат** — монитор на данных MOEX ISS считает вклад базиса и фандинга, комиссии, подходящее соотношение ног и требования к капиталу для трёх типов связок.
+Сопоставлять связки спота, квартального и бессрочного фьючерсов на Московской бирже.
 
-![Интерфейс или результат funding_moex](screenshots/funding_moex.jpg)
+**Задачи**
 
-[Скриншот](screenshots/funding_moex.jpg) · [Фрагмент кода](source-excerpts/funding_moex.md) · [Пример Python](demos/funding_moex.py)
+- Подбирать соотношение ног с учётом лотов, номинала и гарантийного обеспечения.
+- Раздельно оценивать фандинг, схождение цен и комиссии.
+
+**Результат**
+
+Монитор рассчитывает и ранжирует сценарии хеджирования по издержкам и требуемому капиталу.
+
+![Экран проекта funding_moex](screenshots/funding_moex.jpg)
+
+Срез MOEX ISS от 27 ноября 2026 года, 19:47:32 МСК. Источники FORTS, TQBR, CETS, серия ежедневных ставок фандинга и курсы ЦБ РФ. В таблице указано время обновления инструментов. [MOEX ISS FORTS](https://iss.moex.com/iss/engines/futures/markets/forts/securities.json) · [MOEX ISS TQBR](https://iss.moex.com/iss/engines/stock/markets/shares/boards/TQBR/securities.json) · [MOEX ISS CETS](https://iss.moex.com/iss/engines/currency/markets/selt/boards/CETS/securities.json) · [Курсы ЦБ РФ](https://www.cbr.ru/scripts/XML_daily.asp)
+
+[Скриншот](screenshots/funding_moex.jpg) · [Фрагмент исходного кода](source-excerpts/funding_moex.md) · [Пример Python](demos/funding_moex.py)
 
 ## Запуск примеров
 
@@ -142,4 +269,4 @@ python3 -B run.py
 python3 -B -m unittest discover -s tests -v
 ```
 
-Первая команда показывает названия, вторая запускает один пример, третья запускает все 12. [Оглавление фрагментов исходного кода](source-excerpts/README.md)
+[Оглавление фрагментов исходного кода](source-excerpts/README.md)
